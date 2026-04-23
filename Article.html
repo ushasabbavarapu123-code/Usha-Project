@@ -1,0 +1,780 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How the Network Works</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+ 
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 50px 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .section {
+            margin-bottom: 50px;
+        }
+
+        .section-title {
+            font-size: 2em;
+            color: #1e3c72;
+            margin-bottom: 25px;
+            border-bottom: 4px solid #2a5298;
+            padding-bottom: 15px;
+            position: relative;
+        }
+
+        .section-title:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 100px;
+            height: 4px;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #2a5298;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(42, 82, 152, 0.3);
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        }
+
+        .card h3 {
+            color: #1e3c72;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+
+        .card p {
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 3px solid #ddd;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-button {
+            padding: 14px 28px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 4px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .tab-button:hover {
+            color: #2a5298;
+        }
+
+        .tab-button.active {
+            color: #2a5298;
+            border-bottom-color: #2a5298;
+        }
+
+        .tab-content {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .network-diagram {
+            background: #f0f4f8;
+            border: 3px solid #2a5298;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 25px 0;
+            text-align: center;
+        }
+
+        .network-node {
+            display: inline-block;
+            width: 80px;
+            height: 80px;
+            margin: 15px;
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 2em;
+            box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 5px 15px rgba(42, 82, 152, 0.3);
+            }
+            50% {
+                box-shadow: 0 5px 25px rgba(42, 82, 152, 0.6);
+            }
+        }
+
+        .connection-line {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #2a5298, transparent);
+            margin: 20px 0;
+        }
+
+        .interactive-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2a5298;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+
+        .interactive-box h4 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .data-flow {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .data-item {
+            flex: 1;
+            min-width: 150px;
+            padding: 20px;
+            background: #f0f4f8;
+            border-radius: 8px;
+            text-align: center;
+            margin: 10px;
+            border: 2px solid #2a5298;
+        }
+
+        .data-item h5 {
+            color: #1e3c72;
+            margin-bottom: 10px;
+        }
+
+        .arrow {
+            font-size: 2em;
+            color: #2a5298;
+            margin: 0 10px;
+        }
+
+        .checklist {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .checklist li {
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #f5f7fa;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #2a5298;
+        }
+
+        .checklist li:hover {
+            background: #e3f2fd;
+            transform: translateX(5px);
+        }
+
+        .checklist li:before {
+            content: '☐ ';
+            color: #2a5298;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .checklist li.checked {
+            background: #c8e6c9;
+        }
+
+        .checklist li.checked:before {
+            content: '☑ ';
+            color: #2e7d32;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fff9e6 0%, #ffe6b3 100%);
+            border-left: 5px solid #ffa500;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .info-box strong {
+            color: #ff6f00;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #2a5298, #1e3c72);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .comparison-table td {
+            padding: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tr:hover {
+            background: #f0f4f8;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .footer {
+            background: #f5f7fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 2px solid #ddd;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .data-flow {
+                flex-direction: column;
+            }
+
+            .arrow {
+                transform: rotate(90deg);
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-button {
+                border-left: 4px solid transparent;
+                border-bottom: none;
+                text-align: left;
+            }
+
+            .tab-button.active {
+                border-left-color: #2a5298;
+                border-bottom: none;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #2a5298;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌐 How the Network Works</h1>
+            <p>Understanding Networks in Our Surroundings</p>
+        </div>
+
+        <div class="content">
+            <!-- Introduction -->
+            <div class="section">
+                <h2 class="section-title">What is a Network?</h2>
+                <p style="font-size: 1.1em; color: #555; margin-bottom: 15px;">
+                    A network is a system of interconnected devices and computers that communicate with each other to share data, 
+                    resources, and information. Networks are everywhere around us - from your home WiFi to the internet backbone 
+                    that powers global communication.
+                </p>
+            </div>
+
+            <!-- Network Types -->
+            <div class="section">
+                <h2 class="section-title">Types of Networks Around Us</h2>
+                <div class="grid-2">
+                    <div class="card" onclick="highlightCard(this)">
+                        <h3>🏠 Personal Area Network (PAN)</h3>
+                        <p>Devices within a few meters - Bluetooth headphones, smartwatch, printer in your room.</p>
+                    </div>
+                    <div class="card" onclick="highlightCard(this)">
+                        <h3>📶 Local Area Network (LAN)</h3>
+                        <p>Devices within a building - Home WiFi, office network, school network.</p>
+                    </div>
+                    <div class="card" onclick="highlightCard(this)">
+                        <h3>🏢 Metropolitan Area Network (MAN)</h3>
+                        <p>Covers a city or large campus - University network, city WiFi systems.</p>
+                    </div>
+                    <div class="card" onclick="highlightCard(this)">
+                        <h3>🌍 Wide Area Network (WAN)</h3>
+                        <p>Global connections - The Internet, international company networks.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- How Data Travels -->
+            <div class="section">
+                <h2 class="section-title">How Data Travels Through Networks</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="openTab(event, 'process')">The Process</button>
+                    <button class="tab-button" onclick="openTab(event, 'example')">Real-World Example</button>
+                    <button class="tab-button" onclick="openTab(event, 'protocols')">Protocols</button>
+                </div>
+
+                <div id="process" class="tab-content active">
+                    <div class="network-diagram">
+                        <h3 style="margin-bottom: 30px; color: #1e3c72;">Data Transmission Flow</h3>
+                        <div class="data-flow">
+                            <div class="data-item">
+                                <h5>📱 Source</h5>
+                                <p>Your Device</p>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="data-item">
+                                <h5>📦 Packets</h5>
+                                <p>Data Split</p>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="data-item">
+                                <h5>🔀 Router</h5>
+                                <p>Direction</p>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="data-item">
+                                <h5>🎯 Destination</h5>
+                                <p>Target Device</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="example" class="tab-content">
+                    <div class="interactive-box">
+                        <h4>When You Send a Message Online:</h4>
+                        <ol style="margin-left: 20px; color: #555;">
+                            <li><strong>You type and send</strong> - Your message is created on your device</li>
+                            <li><strong>Data packets created</strong> - Message is broken into small chunks called packets</li>
+                            <li><strong>Sent to router</strong> - Your WiFi router receives the packets</li>
+                            <li><strong>Router processes</strong> - Router reads the destination address</li>
+                            <li><strong>Travels through internet</strong> - Packets hop through multiple routers</li>
+                            <li><strong>Reaches destination</strong> - Arrives at recipient's network</li>
+                            <li><strong>Reassembled</strong> - Packets are reconstructed into the original message</li>
+                            <li><strong>Delivered</strong> - Message appears on recipient's device</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div id="protocols" class="tab-content">
+                    <table class="comparison-table">
+                        <tr>
+                            <th>Protocol</th>
+                            <th>Purpose</th>
+                            <th>Example Use</th>
+                        </tr>
+                        <tr>
+                            <td><strong>TCP/IP</strong></td>
+                            <td>Internet communication foundation</td>
+                            <td>Email, Web browsing, File transfer</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HTTP/HTTPS</strong></td>
+                            <td>Web page transmission</td>
+                            <td>Websites, online services</td>
+                        </tr>
+                        <tr>
+                            <td><strong>WiFi (802.11)</strong></td>
+                            <td>Wireless local network</td>
+                            <td>Home internet, Mobile connections</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Bluetooth</strong></td>
+                            <td>Short-range wireless</td>
+                            <td>Headphones, speakers, smartwatch</td>
+                        </tr>
+                        <tr>
+                            <td><strong>4G/5G</strong></td>
+                            <td>Mobile data</td>
+                            <td>Mobile phone internet</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Network Components -->
+            <div class="section">
+                <h2 class="section-title">Key Network Components</h2>
+                <div class="grid-2">
+                    <div class="card">
+                        <h3>🖥️ Devices (Nodes)</h3>
+                        <p>Computers, phones, tablets, smartwatches, printers, and any device that connects to a network.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📡 Router</h3>
+                        <p>Directs data traffic between devices and connects your local network to the internet.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📊 Modem</h3>
+                        <p>Converts the signal from your internet provider (ISP) into usable data for your devices.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🔌 Network Cables</h3>
+                        <p>Ethernet cables, fiber optic cables, and other physical connections transmit data.</p>
+                    </div>
+                    <div class="card">
+                        <h3>📶 WiFi Signals</h3>
+                        <p>Wireless signals that allow devices to connect without physical cables.</p>
+                    </div>
+                    <div class="card">
+                        <h3>🌐 Internet Service Provider (ISP)</h3>
+                        <p>The company that provides your internet connection (Airtel, Jio, etc.)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Diagram -->
+            <div class="section">
+                <h2 class="section-title">A Typical Home Network</h2>
+                <div class="network-diagram">
+                    <div style="margin-bottom: 20px;">
+                        <div class="network-node">🌐</div>
+                        <div style="font-weight: bold; color: #1e3c72; margin: 10px 0;">Internet (ISP)</div>
+                    </div>
+                    <div class="connection-line"></div>
+                    <div style="margin-bottom: 20px;">
+                        <div class="network-node">📡</div>
+                        <div style="font-weight: bold; color: #1e3c72; margin: 10px 0;">Modem & Router</div>
+                    </div>
+                    <div class="connection-line"></div>
+                    <div>
+                        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; align-items: center;">
+                            <div>
+                                <div class="network-node" style="font-size: 1.5em;">💻</div>
+                                <div style="font-size: 0.9em; color: #666;">Laptop</div>
+                            </div>
+                            <div>
+                                <div class="network-node" style="font-size: 1.5em;">📱</div>
+                                <div style="font-size: 0.9em; color: #666;">Phone</div>
+                            </div>
+                            <div>
+                                <div class="network-node" style="font-size: 1.5em;">📺</div>
+                                <div style="font-size: 0.9em; color: #666;">Smart TV</div>
+                            </div>
+                            <div>
+                                <div class="network-node" style="font-size: 1.5em;">⌚</div>
+                                <div style="font-size: 0.9em; color: #666;">Smartwatch</div>
+                            </div>
+                            <div>
+                                <div class="network-node" style="font-size: 1.5em;">🖨️</div>
+                                <div style="font-size: 0.9em; color: #666;">Printer</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Quiz -->
+            <div class="section">
+                <h2 class="section-title">Understanding Your Network</h2>
+                <div class="interactive-box">
+                    <h4>Network Concepts Checklist</h4>
+                    <p style="margin-bottom: 15px; color: #555;">Click items to check your understanding:</p>
+                    <ul class="checklist" id="networkChecklist">
+                        <li onclick="toggleCheck(this)">I understand what a network is</li>
+                        <li onclick="toggleCheck(this)">I can identify devices in my home network</li>
+                        <li onclick="toggleCheck(this)">I know how data is broken into packets</li>
+                        <li onclick="toggleCheck(this)">I understand the role of a router</li>
+                        <li onclick="toggleCheck(this)">I know the difference between WiFi and Bluetooth</li>
+                        <li onclick="toggleCheck(this)">I can explain network protocols</li>
+                        <li onclick="toggleCheck(this)">I understand IP addresses and their purpose</li>
+                    </ul>
+                    <button class="btn" onclick="resetChecklist()">Reset</button>
+                    <button class="btn" onclick="showProgress()">Show Progress</button>
+                </div>
+            </div>
+
+            <!-- Network Speed Test -->
+            <div class="section">
+                <h2 class="section-title">Internet Speed Simulation</h2>
+                <div class="interactive-box">
+                    <h4>Test Your Network Understanding</h4>
+                    <button class="btn" onclick="simulateSpeedTest()">Start Speed Test</button>
+                    <div id="speedTestResult" style="margin-top: 20px; display: none;">
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: bold; color: #1e3c72;">Download Speed:</div>
+                            <div id="downloadSpeed" style="font-size: 1.3em; color: #2a5298;">-</div>
+                        </div>
+                        <div style="margin-bottom: 20px;">
+                            <div style="font-weight: bold; color: #1e3c72;">Upload Speed:</div>
+                            <div id="uploadSpeed" style="font-size: 1.3em; color: #2a5298;">-</div>
+                        </div>
+                        <div>
+                            <div style="font-weight: bold; color: #1e3c72;">Ping:</div>
+                            <div id="pingSpeed" style="font-size: 1.3em; color: #2a5298;">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tips and Best Practices -->
+            <div class="section">
+                <h2 class="section-title">Network Security Tips</h2>
+                <div class="info-box">
+                    <strong>🔒 Keep Your Network Safe:</strong>
+                    <ul style="margin: 15px 0 0 20px; color: #555;">
+                        <li>Use strong WiFi passwords (mix of letters, numbers, symbols)</li>
+                        <li>Keep your router firmware updated</li>
+                        <li>Enable WPA2 or WPA3 encryption on your WiFi</li>
+                        <li>Disable WPS (WiFi Protected Setup) for security</li>
+                        <li>Use HTTPS websites for secure browsing</li>
+                        <li>Keep antivirus software updated on all devices</li>
+                        <li>Change your router's default admin password</li>
+                        <li>Avoid connecting to public WiFi without a VPN for sensitive transactions</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Fun Facts -->
+            <div class="section">
+                <h2 class="section-title">Network Fun Facts</h2>
+                <div class="grid-2">
+                    <div class="card" style="background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-left-color: #4caf50;">
+                        <h3 style="color: #2e7d32;">⚡ Speed of Data</h3>
+                        <p>Data travels through networks at nearly the speed of light (300,000 km/s) through fiber optic cables!</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #fce4ec 0%, #f8bbd0 100%); border-left-color: #e91e63;">
+                        <h3 style="color: #c2185b;">🌐 Global Devices</h3>
+                        <p>Over 60 billion devices are connected to the internet worldwide as of 2024!</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #e1f5fe 0%, #b3e5fc 100%); border-left-color: #03a9f4;">
+                        <h3 style="color: #0277bd;">📊 Data Traffic</h3>
+                        <p>Millions of gigabytes of data travel through the internet every second!</p>
+                    </div>
+                    <div class="card" style="background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-left-color: #ff9800;">
+                        <h3 style="color: #e65100;">🔄 Packet Journey</h3>
+                        <p>A data packet may travel through 10-15 different routers to reach its destination!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2026 How Networks Work - Interactive Learning Guide</p>
+            <p style="margin-top: 10px; font-size: 0.95em;">Created with HTML, CSS & JavaScript | Understanding the Digital World</p>
+        </div>
+    </div>
+
+    <script>
+        // Tab functionality
+        function openTab(evt, tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-button');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // Highlight card on click
+        function highlightCard(element) {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.style.background = 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)';
+            });
+            element.style.background = 'linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%)';
+        }
+
+        // Toggle checklist
+        function toggleCheck(element) {
+            element.classList.toggle('checked');
+        }
+
+        // Reset checklist
+        function resetChecklist() {
+            const items = document.querySelectorAll('.checklist li');
+            items.forEach(item => item.classList.remove('checked'));
+            alert('Checklist reset! Start over to check your understanding.');
+        }
+
+        // Show progress
+        function showProgress() {
+            const items = document.querySelectorAll('.checklist li');
+            const checked = document.querySelectorAll('.checklist li.checked');
+            const progress = Math.round((checked.length / items.length) * 100);
+            alert(`Network Knowledge Progress: ${progress}%\n\nCompleted: ${checked.length}/${items.length} concepts`);
+        }
+
+        // Speed test simulation
+        function simulateSpeedTest() {
+            const resultDiv = document.getElementById('speedTestResult');
+            const downloadEl = document.getElementById('downloadSpeed');
+            const uploadEl = document.getElementById('uploadSpeed');
+            const pingEl = document.getElementById('pingSpeed');
+            
+            resultDiv.style.display = 'block';
+            downloadEl.innerHTML = '<div class="loading"></div> Testing...';
+            uploadEl.innerHTML = '<div class="loading"></div> Testing...';
+            pingEl.innerHTML = '<div class="loading"></div> Testing...';
+            
+            // Simulate test delay
+            setTimeout(() => {
+                const download = (Math.random() * 100 + 20).toFixed(2);
+                const upload = (Math.random() * 30 + 5).toFixed(2);
+                const ping = (Math.random() * 30 + 10).toFixed(2);
+                
+                downloadEl.innerHTML = `${download} Mbps (Download)`;
+                uploadEl.innerHTML = `${upload} Mbps (Upload)`;
+                pingEl.innerHTML = `${ping} ms (Latency)`;
+            }, 2000);
+        }
+
+        // Add smooth scroll
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('.header');
+            if (window.scrollY > 50) {
+                header.style.boxShadow = '0 5px 20px rgba(0, 0, 0, 0.2)';
+            } else {
+                header.style.boxShadow = 'none';
+            }
+        });
+
+        // Initialize
+        console.log('✅ How the Network Works - Interactive Guide Loaded Successfully!');
+    </script>
+</body>
+</html>
